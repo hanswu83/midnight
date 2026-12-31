@@ -22,7 +22,7 @@ svg{width:92px;height:112px;animation:s 1.6s ease-in-out infinite;transform-orig
 <script>
 // Everything personal is locked. The key is the part of the link after "#", which browsers never send to the server.
 (async () => {
-  const say = m => { document.getElementById('t').textContent = m; }, pass = decodeURIComponent(location.hash.slice(1)).trim();
+  const say = m => { document.getElementById('t').textContent = m; }, pass = (location.hash.match(/^#([A-Za-z0-9]{24})/) || [])[1];
   if (!pass) return say('链接不完整，请打开收到的完整链接。');
   if (!window.crypto || !crypto.subtle) return say('请用 https 链接，或换一个浏览器打开。');
   const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass)), 'AES-GCM', false, ['decrypt']);
