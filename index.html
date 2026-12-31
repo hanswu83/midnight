@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>零点开启</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="别急，零点才能打开哦。">
+<meta property="og:title" content="零点开启">
+<meta property="og:description" content="别急，零点才能打开哦。">
+<meta name="theme-color" content="#060f26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23060f26'/%3E%3Cpath d='M11 21C11 12 15 7 21 5M22 21c1-6 0-11-1-16' stroke='%2348a35c' stroke-width='2' fill='none'/%3E%3Ccircle cx='10' cy='22' r='6' fill='%23e3173e'/%3E%3Ccircle cx='22' cy='23' r='6' fill='%23ff4468'/%3E%3C/svg%3E">
+<style>
+html,body{height:100%}body{margin:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center;background:linear-gradient(#060f26,#15306a 45%,#84306c 78%,#ea4362);color:#fff4ef;font:700 20px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+svg{width:92px;height:112px;animation:s 1.6s ease-in-out infinite;transform-origin:60% 0}@keyframes s{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}p{margin:0}@media (prefers-reduced-motion:reduce){svg{animation:none}}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M8 20Q9 8 17 3M18 21Q20 10 17 3" fill="none" stroke="#7fc98d" stroke-width="2" stroke-linecap="round"/><circle cx="7.500" cy="23" r="6.500" fill="#ff2c52"/><circle cx="18.500" cy="24" r="6.500" fill="#ff5a78"/></svg>
+<p id="t">加载中…</p>
+<script>
+// Everything personal is locked. The key is the part of the link after "#", which browsers never send to the server.
+(async () => {
+  const say = m => { document.getElementById('t').textContent = m; }, pass = decodeURIComponent(location.hash.slice(1)).trim();
+  if (!pass) return say('链接不完整，请打开收到的完整链接。');
+  if (!window.crypto || !crypto.subtle) return say('请用 https 链接，或换一个浏览器打开。');
+  const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass)), 'AES-GCM', false, ['decrypt']);
+  const grab = async (n, tries = 3) => { try { const r = await fetch(n); if (!r.ok) throw 0; return await r.arrayBuffer(); } catch (e) { if (tries < 2) throw new Error('net'); await new Promise(f => setTimeout(f, 900)); return grab(n, tries - 1); } };
+  const open = async n => { const b = await grab(n); return crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.slice(12)); };
+  let html; try { html = new TextDecoder().decode(await open('page.bin')); } catch (e) { return say(e.message === 'net' ? '网络不太好，请刷新再试一次。' : '链接不完整，请打开收到的完整链接。'); }
+  let song, photos; const kept = {};
+  window.__song = () => song = song || open('song.bin').then(b => URL.createObjectURL(new Blob([b], {type: 'audio/mpeg'})));
+  const album = () => photos = photos || open('photos.bin').then(b => { const n = new DataView(b).getUint32(0); return {at: JSON.parse(new TextDecoder().decode(b.slice(4, 4 + n))), b, n: 4 + n}; }).catch(e => { photos = null; throw e; });
+  window.__photo = async id => { const a = await album(), [o, l] = a.at[id]; return kept[id] = kept[id] || URL.createObjectURL(new Blob([a.b.slice(a.n + o, a.n + o + l)], {type: 'image/webp'})); };
+  document.open(); document.write(html); document.close();
+  window.__song().catch(() => {}).then(() => album()).catch(() => {});
+})();
+</script>
+</body>
+</html>
